@@ -1,0 +1,15 @@
+[project]
+name = "comfyui-teacache-offline"
+description = "Offline-ready, memory-guarded repackaging of ComfyUI-TeaCache with zero startup pip/network side effects and preflight RAM/VRAM OOM guards."
+version = "1.9.1"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/allenflux/comfyui-teacache-offline"
+Upstream = "https://github.com/welltop-cn/ComfyUI-TeaCache"
+
+[tool.comfy]
+PublisherId = "thirdparty"
+DisplayName = "ComfyUI-TeaCache (Offline)"
+Icon = ""
