@@ -1,25 +1,20 @@
-# TeaCache
+<h1 align="center"><img width="100%" src="docs-cn/art/header.svg" alt="TeaCache · 在相邻去噪步骤间复用计算结果"></h1>
+
+<p align="center"><a href="#catalog"><img src="docs-cn/art/catalog.svg" alt="节点索引" width="144"></a>　<a href="#install"><img src="docs-cn/art/setup.svg" alt="安装指南" width="144"></a></p>
 
 TeaCache 根据相邻去噪步骤的变化复用部分计算结果，减少重复的模型推理。可在固定种子下调整缓存阈值，比较采样耗时和细节差异，另有 CogVideoX 专用入口。
 
-[节点索引](#catalog)　·　[打包说明](PACKAGING.md)　·　[许可协议](LICENSE)　·　[原版说明](#original)
-
 ## 使用示例
 
-```mermaid
-flowchart LR
-    A["加载待采样模型"] --> B["设置缓存生效区间"] --> C["调整复用阈值"] --> D["固定种子比较画质"]
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style B fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style C fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style D fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![加载待采样模型 → 设置缓存生效区间 → 调整复用阈值 → 固定种子比较画质](docs-cn/art/workflow.svg)
+
+<a name="install"></a>
 
 ## 安装与定位
 
 接口参考版本 **1.9.3**　·　**3** 个节点　·　部署基线 **Linux x86_64 / Python 3.12 / ComfyUI 0.48.1**
 
-在已配置对应 Registry 的 ComfyUI 环境中，使用以下命令安装指定版本。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
+配置好对应的 Registry 后，执行以下命令。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
 
 ```bash
 comfy node install comfyui-teacache-offline@1.9.3 --mode local --no-deps --exit-on-fail
@@ -31,7 +26,7 @@ comfy node install comfyui-teacache-offline@1.9.3 --mode local --no-deps --exit-
 
 ## 节点索引
 
-点击节点名查看接线图。蓝色表示必填项，橙色表示可选项，绿色表示输出。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
+点击节点名查看接线图。实线表示必填输入或输出，虚线表示可选输入。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
 
 | 节点接线图 | 工作流 class_type | 必填 / 可选 | 输出类型 |
 |:---|:---|---:|:---|
@@ -45,15 +40,7 @@ comfy node install comfyui-teacache-offline@1.9.3 --mode local --no-deps --exit-
 
 工作流标识 `CompileModel`　·　菜单 `TeaCache`
 
-```mermaid
-flowchart LR
-    N["Compile Model"]
-    A["model · MODEL<br/>mode · COMBO<br/>backend · COMBO<br/>fullgraph · BOOLEAN<br/>另有 1 项"] -->|必填| N
-    N -->|输出| Z["model · MODEL"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![Compile Model · 接线图](docs-cn/art/node-001.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -70,15 +57,7 @@ flowchart LR
 
 工作流标识 `TeaCache`　·　菜单 `TeaCache`
 
-```mermaid
-flowchart LR
-    N["TeaCache"]
-    A["model · MODEL<br/>model_type · COMBO<br/>rel_l1_thresh · FLOAT<br/>start_percent · FLOAT<br/>另有 2 项"] -->|必填| N
-    N -->|输出| Z["model · MODEL"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![TeaCache · 接线图](docs-cn/art/node-002.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -96,15 +75,7 @@ flowchart LR
 
 工作流标识 `TeaCacheForCogVideoX`　·　菜单 `TeaCache`
 
-```mermaid
-flowchart LR
-    N["TeaCache For CogVideoX"]
-    A["model · COGVIDEOMODEL<br/>enable_teacache · BOOLEAN<br/>rel_l1_thresh · FLOAT"] -->|必填| N
-    N -->|输出| Z["model · COGVIDEOMODEL"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![TeaCache For CogVideoX · 接线图](docs-cn/art/node-003.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -112,6 +83,10 @@ flowchart LR
 | 必填 | `enable_teacache` | `BOOLEAN` | 布尔值 |
 | 必填 | `rel_l1_thresh` | `FLOAT` | 0.0 ～ 10.0 |
 | 输出 1 | `model` | `COGVIDEOMODEL` | — |
+
+## 参考资料
+
+[打包说明](PACKAGING.md)　 / 　[许可协议](LICENSE)　 / 　[原版说明](#original)
 
 <a name="original"></a>
 
